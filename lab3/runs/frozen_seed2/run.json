@@ -1,0 +1,82 @@
+{
+  "regime": "frozen",
+  "seed": 2,
+  "transforms": {
+    "train": "RandomResizedCrop(160, scale=(0.7, 1.0)) -> RandomHorizontalFlip() -> ToTensor() -> Normalize",
+    "eval": "Resize((160, 160)) -> ToTensor() -> Normalize",
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "model": {
+    "arch": "resnet18",
+    "weights": "IMAGENET1K_V1",
+    "fc": "Linear(512, 6)",
+    "eval_modules": [
+      "conv1",
+      "bn1",
+      "layer1",
+      "layer2",
+      "layer3",
+      "layer4"
+    ],
+    "lr": {
+      "fc": 0.003
+    },
+    "optimizer": "AdamW",
+    "weight_decay": 0.0001,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "bn_momentum": 0.1,
+    "bn_eps": 1e-05
+  },
+  "loop": {
+    "epochs": 8,
+    "train_batch": 32,
+    "shuffle": true,
+    "drop_last": false,
+    "eval_batch": 64,
+    "num_workers": 0,
+    "loss": "CrossEntropyLoss(mean)",
+    "img_size": 160
+  },
+  "git_commit": null,
+  "git_dirty": null,
+  "split_sha256": "b29c53c7e41b0c4bb36e54d8ca3a9bcbac11eca96abeab8ba4fbcf5937a160b8",
+  "python": "3.12.3",
+  "torch": "2.5.1+cpu",
+  "torchvision": "0.20.1+cpu",
+  "device": "cpu",
+  "device_name": "x86_64",
+  "train_loss": [
+    0.6516484918196996,
+    0.2803691487510999,
+    0.2400899306933085,
+    0.21335911124944687,
+    0.20254631598790487,
+    0.18306130478779475,
+    0.17146109064420065,
+    0.17565552284320196
+  ],
+  "val_macro_f1": [
+    0.8816264967248513,
+    0.8849338238693268,
+    0.8816294084865054,
+    0.8747753714730737,
+    0.8794458281898109,
+    0.8837993490154835,
+    0.8758980841850085,
+    0.8785003294351141
+  ],
+  "train_time_s": 609.2528622150421
+}

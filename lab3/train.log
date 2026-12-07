@@ -1,0 +1,131 @@
+Пристрій: cpu
+# ЛР3: перевірки до навчання (вивід train.py)
+
+## 1. Перевірки до навчання
+
+### Контроль поділу
+
+| Клас | train | validation | test | Збіг з умовою |
+|---|---|---|---|---|
+| buildings | 200 / 1996761 | 218 / 4837323 | 219 / 4837559 | так |
+| forest | 200 / 2032625 | 237 / 5276962 | 237 / 5291326 | так |
+| glacier | 200 / 2183923 | 276 / 6135652 | 277 / 6157250 | так |
+| mountain | 200 / 1950345 | 262 / 5789535 | 263 / 5849765 | так |
+| sea | 200 / 1987613 | 255 / 5655068 | 255 / 5668011 | так |
+| street | 200 / 1841817 | 250 / 5541845 | 251 / 5547533 | так |
+
+Усі 18 клітинок збігаються з умовою: так. Жоден файл не входить у дві частини: так.
+
+Пакет після перетворень: `figures/train_batch.png`.
+
+### Початкова втрата
+
+| Режим | L0 | ln 6 |
+|---|---|---|
+| scratch | 2.0479 | 1.7918 |
+| frozen | 1.9244 | 1.7918 |
+
+## 2. Перевірка режимів навчання
+
+### Параметри
+
+| Режим | Усього | requires_grad=True | Групи оптимізатора |
+|---|---|---|---|
+| scratch | 11179590 | 11179590 | 11179590 параметрів, lr=0.003 |
+| frozen | 11179590 | 3078 | 3078 параметрів, lr=0.003 |
+| unfreeze | 11179590 | 8396806 | 3078 параметрів, lr=0.003; 8393728 параметрів, lr=0.0003 |
+
+Жоден параметр із requires_grad=False не потрапив в оптимізатор: так.
+
+### Що змінюється за 5 кроків
+
+| Режим | Модуль | Параметри змінилися | Ковзні статистики BN змінилися | Збігається з очікуваним |
+|---|---|---|---|---|
+| frozen | conv1 | ні | немає BN | так |
+| frozen | bn1 | ні | ні | так |
+| frozen | layer1 | ні | ні | так |
+| frozen | layer2 | ні | ні | так |
+| frozen | layer3 | ні | ні | так |
+| frozen | layer4 | ні | ні | так |
+| frozen | fc | так | немає BN | так |
+| unfreeze | conv1 | ні | немає BN | так |
+| unfreeze | bn1 | ні | ні | так |
+| unfreeze | layer1 | ні | ні | так |
+| unfreeze | layer2 | ні | ні | так |
+| unfreeze | layer3 | ні | ні | так |
+| unfreeze | layer4 | так | так | так |
+| unfreeze | fc | так | немає BN | так |
+
+Усе збігається з очікуваним: так.
+
+### Дослід: frozen із model.train() замість set_train_mode
+
+| Режим | Модуль | Параметри змінилися | Ковзні статистики BN змінилися | Збігається з очікуваним |
+|---|---|---|---|---|
+| frozen | conv1 | ні | немає BN | так |
+| frozen | bn1 | ні | так | НІ |
+| frozen | layer1 | ні | так | НІ |
+| frozen | layer2 | ні | так | НІ |
+| frozen | layer3 | ні | так | НІ |
+| frozen | layer4 | ні | так | НІ |
+| frozen | fc | так | немає BN | так |
+
+layer1.0.bn1: макс. |зміна running_mean| = 0.092836, макс. |зміна running_var| = 0.120314
+
+scratch_seed1 епоха 1: втрата 1.6520, macro-F1 validation 0.4188
+scratch_seed1 епоха 2: втрата 1.2692, macro-F1 validation 0.3085
+scratch_seed1 епоха 3: втрата 1.1807, macro-F1 validation 0.4400
+scratch_seed1 епоха 4: втрата 1.1292, macro-F1 validation 0.4804
+scratch_seed1 епоха 5: втрата 1.0888, macro-F1 validation 0.5375
+scratch_seed1 епоха 6: втрата 1.0637, macro-F1 validation 0.4252
+scratch_seed1 епоха 7: втрата 1.0507, macro-F1 validation 0.4851
+scratch_seed1 епоха 8: втрата 1.0113, macro-F1 validation 0.4963
+frozen_seed1 епоха 1: втрата 0.6405, macro-F1 validation 0.8781
+frozen_seed1 епоха 2: втрата 0.2748, macro-F1 validation 0.8885
+frozen_seed1 епоха 3: втрата 0.2374, macro-F1 validation 0.8810
+frozen_seed1 епоха 4: втрата 0.2167, macro-F1 validation 0.8792
+frozen_seed1 епоха 5: втрата 0.1899, macro-F1 validation 0.8842
+frozen_seed1 епоха 6: втрата 0.1954, macro-F1 validation 0.8846
+frozen_seed1 епоха 7: втрата 0.1851, macro-F1 validation 0.8864
+frozen_seed1 епоха 8: втрата 0.1655, macro-F1 validation 0.8842
+frozen_seed2 епоха 1: втрата 0.6516, macro-F1 validation 0.8816
+frozen_seed2 епоха 2: втрата 0.2804, macro-F1 validation 0.8849
+frozen_seed2 епоха 3: втрата 0.2401, macro-F1 validation 0.8816
+frozen_seed2 епоха 4: втрата 0.2134, macro-F1 validation 0.8748
+frozen_seed2 епоха 5: втрата 0.2025, macro-F1 validation 0.8794
+frozen_seed2 епоха 6: втрата 0.1831, macro-F1 validation 0.8838
+frozen_seed2 епоха 7: втрата 0.1715, macro-F1 validation 0.8759
+frozen_seed2 епоха 8: втрата 0.1757, macro-F1 validation 0.8785
+frozen_seed3 епоха 1: втрата 0.6880, macro-F1 validation 0.8858
+frozen_seed3 епоха 2: втрата 0.2912, macro-F1 validation 0.8890
+frozen_seed3 епоха 3: втрата 0.2474, macro-F1 validation 0.8925
+frozen_seed3 епоха 4: втрата 0.2249, macro-F1 validation 0.8726
+frozen_seed3 епоха 5: втрата 0.2070, macro-F1 validation 0.8767
+frozen_seed3 епоха 6: втрата 0.2066, macro-F1 validation 0.8766
+frozen_seed3 епоха 7: втрата 0.1761, macro-F1 validation 0.8900
+frozen_seed3 епоха 8: втрата 0.1896, macro-F1 validation 0.8886
+unfreeze_seed1 епоха 1: втрата 0.5432, macro-F1 validation 0.8970
+unfreeze_seed1 епоха 2: втрата 0.1928, macro-F1 validation 0.8921
+unfreeze_seed1 епоха 3: втрата 0.1139, macro-F1 validation 0.8714
+unfreeze_seed1 епоха 4: втрата 0.0897, macro-F1 validation 0.8932
+unfreeze_seed1 епоха 5: втрата 0.0512, macro-F1 validation 0.9003
+unfreeze_seed1 епоха 6: втрата 0.0750, macro-F1 validation 0.8936
+unfreeze_seed1 епоха 7: втрата 0.0748, macro-F1 validation 0.8966
+unfreeze_seed1 епоха 8: втрата 0.0744, macro-F1 validation 0.8662
+unfreeze_seed2 епоха 1: втрата 0.5558, macro-F1 validation 0.9014
+unfreeze_seed2 епоха 2: втрата 0.1599, macro-F1 validation 0.8968
+unfreeze_seed2 епоха 3: втрата 0.1219, macro-F1 validation 0.8943
+unfreeze_seed2 епоха 4: втрата 0.0916, macro-F1 validation 0.8945
+unfreeze_seed2 епоха 5: втрата 0.1250, macro-F1 validation 0.8897
+unfreeze_seed2 епоха 6: втрата 0.0901, macro-F1 validation 0.8981
+unfreeze_seed2 епоха 7: втрата 0.0788, macro-F1 validation 0.8814
+unfreeze_seed2 епоха 8: втрата 0.1082, macro-F1 validation 0.8660
+unfreeze_seed3 епоха 1: втрата 0.5304, macro-F1 validation 0.8084
+unfreeze_seed3 епоха 2: втрата 0.2046, macro-F1 validation 0.8983
+unfreeze_seed3 епоха 3: втрата 0.1177, macro-F1 validation 0.8796
+unfreeze_seed3 епоха 4: втрата 0.0978, macro-F1 validation 0.9046
+unfreeze_seed3 епоха 5: втрата 0.0783, macro-F1 validation 0.8991
+unfreeze_seed3 епоха 6: втрата 0.0696, macro-F1 validation 0.8837
+unfreeze_seed3 епоха 7: втрата 0.0688, macro-F1 validation 0.8928
+unfreeze_seed3 епоха 8: втрата 0.1399, macro-F1 validation 0.8946
+Вибрано frozen, зерно 3 (F = 0.8886); збережено lab3_model.pt
